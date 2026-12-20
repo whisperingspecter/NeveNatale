@@ -2,6 +2,10 @@
 
 Neve sul desktop di Windows: si posa sopra le finestre e cade quando le scrolli o le sposti.
 
+![Neve sulle finestre, Babbo Natale con lo striscione, pupazzo e giradischi](docs/anteprima.png)
+
+*Scena dimostrativa disegnata dal programma.*
+
 ## Cosa fa
 - **Neve sulle finestre**: si accumula solo dove il bordo superiore è visibile e segue gli angoli arrotondati di Windows 11.
 - **Scroll**: con la rotellina la neve della finestra cade a grumi e si posa più in basso.
@@ -47,3 +51,6 @@ Si cambiano dal menu e si salvano in `%APPDATA%\NeveNatale\impostazioni.ini`. Ne
 ## Limiti noti
 - Lo scroll da tastiera non fa cadere la neve.
 - Le finestre dei programmi avviati come amministratore non ricevono l'effetto scroll.
+
+## Licenza
+[MIT](LICENSE)
