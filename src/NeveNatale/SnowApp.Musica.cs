@@ -14,7 +14,7 @@ namespace NeveNatale
 
         void OpenPlaylist()
         {
-            try { Process.Start(new ProcessStartInfo(cfg.Playlist) { UseShellExecute = true }); }
+            try { Process.Start(new ProcessStartInfo(SpotifyLink.Best(cfg.Playlist, SpotifyLink.AppInstalled())) { UseShellExecute = true }); }
             catch (Exception ex) { Program.Log(ex); }
         }
 

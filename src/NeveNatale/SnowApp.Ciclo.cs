@@ -16,7 +16,7 @@ namespace NeveNatale
                 if (now >= nextTopmost)
                 {
                     nextTopmost = now + 2;
-                    Native.SetWindowPos(overlay.Handle, new IntPtr(-1), 0, 0, 0, 0, 0x0002 | 0x0001 | 0x0010 | 0x0200);
+                    StackWindows();
                     if (ScreenSignature() != screenSig) Rebuild();
                     tray.Text = TrayText();
                 }
@@ -24,6 +24,7 @@ namespace NeveNatale
                 // anche il giradischi si fa da parte durante film e giochi a schermo intero
                 bool wantPlayer = cfg.Player && !hiddenFullscreen;
                 if (wantPlayer != player.Visible) { if (wantPlayer) player.Show(); else player.Hide(); }
+                if (tray.ContextMenuStrip.Visible) StackWindows();
 
                 if (hiddenFullscreen)   // film / giochi a schermo intero: la neve si fa da parte
                 {

@@ -89,7 +89,23 @@ namespace NeveNatale
                 miHeader.Text = "★ " + Countdown() + " ★";
                 try { miAuto.Checked = AutoStart.Enabled; } catch { }
             };
+            m.Opened += (s, e) => StackWindows();
             return m;
+        }
+
+        // ordine delle finestre in primo piano: menu (se aperto), neve, giradischi.
+        // Va ripetuto mentre il menu è aperto, perché una finestra che ricompare torna davanti a tutte
+        void StackWindows()
+        {
+            var menu = tray.ContextMenuStrip;
+            if (menu == null || !menu.Visible) { PlaceAfter(overlay.Handle, new IntPtr(-1) /*HWND_TOPMOST*/); return; }
+            PlaceAfter(overlay.Handle, menu.Handle);
+            if (player != null && player.Visible) PlaceAfter(player.Handle, overlay.Handle);
+        }
+
+        static void PlaceAfter(IntPtr h, IntPtr above)
+        {
+            Native.SetWindowPos(h, above, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | 0x0200);   // senza spostare, ridimensionare o attivare
         }
 
         ToolStripMenuItem Toggle(string text, Func<bool> get, Action<bool> set)

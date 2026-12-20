@@ -42,7 +42,7 @@ dotnet test
 - opzione `/babbo` all'avvio: Babbo Natale dopo 3 secondi
 
 ## Impostazioni
-Si cambiano dal menu e si salvano in `%APPDATA%\NeveNatale\impostazioni.ini`. Nello stesso file, `striscione=` è il testo dello striscione e `playlist=` il link aperto da ▶ quando non suona niente. Gli errori finiscono in `errori.log`, nella stessa cartella.
+Si cambiano dal menu e si salvano in `%APPDATA%\NeveNatale\impostazioni.ini`. Nello stesso file, `striscione=` è il testo dello striscione e `playlist=` il link aperto da ▶ quando non suona niente (nell'app di Spotify se è installata, altrimenti nel browser). Gli errori finiscono in `errori.log`, nella stessa cartella.
 
 ## Limiti noti
 - Lo scroll da tastiera non fa cadere la neve.
