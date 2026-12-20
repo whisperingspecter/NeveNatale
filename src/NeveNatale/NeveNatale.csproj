@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- la versione di Windows serve per i controlli multimediali (WinRT) usati dalla radio -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>NeveNatale</AssemblyName>
+    <RootNamespace>NeveNatale</RootNamespace>
+    <AssemblyTitle>Neve di Natale</AssemblyTitle>
+    <Product>Neve di Natale</Product>
+    <Version>2.0.0</Version>
+    <SatelliteResourceLanguages>it</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+</Project>
