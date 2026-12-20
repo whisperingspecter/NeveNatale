@@ -3,24 +3,7 @@ namespace NeveNatale
     partial class SnowApp
     {
         // ---------------------------------------------------- menu e icona
-        static int DaysToChristmas()
-        {
-            var today = DateTime.Today;
-            var xmas = new DateTime(today.Year, 12, 25);
-            if (today > xmas) xmas = xmas.AddYears(1);
-            return (xmas - today).Days;
-        }
-
-        static string Countdown()
-        {
-            var d = DateTime.Today;
-            if (d.Month == 12 && d.Day == 25) return "Buon Natale!";
-            if (d.Month == 12 && d.Day == 24) return "È la Vigilia di Natale!";
-            if (d.Month == 12 && d.Day > 25) return "Buone Feste!";
-            if (d.Month == 1 && d.Day <= 6) return "Buone Feste e buon anno!";
-            int n = DaysToChristmas();
-            return n == 1 ? "Domani è Natale!" : "Mancano " + n + " giorni a Natale";
-        }
+        static string Countdown() { return Calendario.Messaggio(DateTime.Today); }
 
         string TrayText()
         {

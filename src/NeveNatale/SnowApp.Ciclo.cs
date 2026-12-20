@@ -213,7 +213,7 @@ namespace NeveNatale
             Shake(s, mp.X - half, mp.X + half, mvx * 0.35f);
         }
 
-        static void CheckHit(Surface s, Flake f, float bot, float obot, ref Surface hit, ref float hitY)
+        internal static void CheckHit(Surface s, Flake f, float bot, float obot, ref Surface hit, ref float hitY)
         {
             if (f.X < s.Left || f.X >= s.Right || s == f.Ignore) return;
             float sy = s.SurfaceY(f.X);

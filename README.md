@@ -21,6 +21,19 @@ dotnet run --project src/NeveNatale -c Release
 
 Compare l'icona ❄ vicino all'orologio: clic destro per il menu, doppio clic per la pausa.
 
+Test automatici (accumulo della neve, atterraggio dei fiocchi, impostazioni, conto alla rovescia):
+
+```powershell
+dotnet test
+```
+
+## Com'è fatto
+- `Surface.cs`: la neve accumulata su una finestra o a terra
+- `SnowApp*.cs`: il programma, diviso per argomento (ciclo, finestre, caduta, Babbo Natale, disegno, menu, musica)
+- `PlayerForm.cs` e `Musica.cs`: giradischi, controlli multimediali e livello audio
+- `Art.cs`, `Canvas.cs`, `Overlay.cs`: disegni e finestra trasparente
+- `Native.cs` e `MouseHook.cs`: chiamate a Windows
+
 ## Scorciatoie
 - `Ctrl+Alt+N` pausa
 - `Ctrl+Alt+B` fa passare Babbo Natale

@@ -15,4 +15,8 @@
     <SatelliteResourceLanguages>it</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="NeveNatale.Test" />
+  </ItemGroup>
+
 </Project>

@@ -38,7 +38,7 @@ namespace NeveNatale
             return true;
         }
 
-        static List<int[]> Subtract(List<int[]> segs, int a, int b)
+        internal static List<int[]> Subtract(List<int[]> segs, int a, int b)
         {
             var res = new List<int[]>(segs.Count + 1);
             foreach (var s in segs)
