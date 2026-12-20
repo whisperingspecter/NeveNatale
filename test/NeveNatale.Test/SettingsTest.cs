@@ -32,6 +32,15 @@ public sealed class SettingsTest
     }
 
     [TestMethod]
+    public void UnNumeroIllegibileLasciaIlValorePredefinito()
+    {
+        var s = Da("intensita=tanta", "vento=", "radio_x=1e9");
+        Assert.AreEqual(1, s.Intensity);
+        Assert.AreEqual(3, s.Wind);
+        Assert.AreEqual(int.MinValue, s.PlayerX);
+    }
+
+    [TestMethod]
     [DataRow("si", true)]
     [DataRow("Sì", true)]
     [DataRow("1", true)]

@@ -11,6 +11,8 @@ namespace NeveNatale
             return (natale - oggi).Days;
         }
 
+        public static bool VigiliaONatale(DateTime giorno) { return giorno.Month == 12 && (giorno.Day == 24 || giorno.Day == 25); }
+
         public static string Messaggio(DateTime giorno)
         {
             if (giorno.Month == 12 && giorno.Day == 25) return "Buon Natale!";

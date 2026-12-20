@@ -35,7 +35,7 @@ namespace NeveNatale
                     beatFlash = 1;
                     if (!paused)   // sul colpo di grancassa la neve fa un piccolo balzo
                         foreach (var f in flakes)
-                            if (f.Kind == 0) f.VX += Rand(-28, 28) * S * (0.4f + f.Depth);
+                            if (f.Kind == FlakeKind.Snow) f.VX += Rand(-28, 28) * S * (0.4f + f.Depth);
                 }
                 beatFlash = Math.Max(0, beatFlash - dt * 5);
                 if (player.Visible) player.Render(dt, musicLevel, beatFlash, (float)now);

@@ -89,11 +89,27 @@ namespace NeveNatale
             wind += (target * S - wind) * Math.Min(1, dt * 0.6f);
         }
 
+        // avanza tutta la scena di dt secondi
         void Step(float dt)
         {
             UpdateWind(dt);
+            DropScrolledSnow();
+            ApplyMouse(dt);
+            SpawnFlakes(dt);
+            MoveFlakes(dt);
+            foreach (var s in surfList) s.Relax(dt, 0.02f * S);
+            foreach (var g in grounds)
+            {
+                g.Relax(dt, 0.008f * S);
+                UpdateSnowman(g, dt);
+            }
+            UpdateSanta(dt);
+            UpdateSparkles(dt);
+        }
 
-            // rotellina: la neve di quella finestra cade
+        // rotellina: la neve di quella finestra cade
+        void DropScrolledSnow()
+        {
             Point sp;
             while (MouseHook.Scrolls.TryDequeue(out sp))
             {
@@ -101,27 +117,18 @@ namespace NeveNatale
                 Surface s;
                 if (w != null && surfs.TryGetValue(w.H, out s)) Shake(s, s.Left, s.Right, 0);
             }
+        }
 
-            // mouse: vento + spazzata
+        // mouse: vento + spazzata
+        void ApplyMouse(float dt)
+        {
             Native.POINT mp;
             Native.GetCursorPos(out mp);
             if (haveMouse && dt > 0)
             {
                 float mvx = (mp.X - lastMouse.X) / dt, mvy = (mp.Y - lastMouse.Y) / dt;
                 float speed = (float)Math.Sqrt(mvx * mvx + mvy * mvy);
-                if (cfg.MouseWind && speed > 60 * S)
-                {
-                    float R = 130 * S, R2 = R * R;
-                    foreach (var f in flakes)
-                    {
-                        if (f.Kind != 0) continue;
-                        float dx = f.X - mp.X, dy = f.Y - mp.Y, d2 = dx * dx + dy * dy;
-                        if (d2 > R2) continue;
-                        float fall = 1 - (float)Math.Sqrt(d2) / R;
-                        f.VX = Math.Max(-700 * S, Math.Min(700 * S, f.VX + mvx * 0.05f * fall));
-                        f.VY = Math.Max(-250 * S, f.VY + mvy * 0.03f * fall);
-                    }
-                }
+                if (cfg.MouseWind && speed > 60 * S) BlowFlakes(mp, mvx, mvy);
                 if (speed > 1100 * S)   // passata veloce sopra un cumulo: lo spazza via
                 {
                     float half = 18 * S;
@@ -130,71 +137,64 @@ namespace NeveNatale
                 }
             }
             lastMouse = mp; haveMouse = true;
+        }
 
-            // nuovi fiocchi (all'avvio comincia a nevicare piano piano)
+        // i fiocchi vicini al cursore vengono trascinati dal suo movimento
+        void BlowFlakes(Native.POINT mp, float mvx, float mvy)
+        {
+            float R = 130 * S, R2 = R * R;
+            foreach (var f in flakes)
+            {
+                if (f.Kind != FlakeKind.Snow) continue;
+                float dx = f.X - mp.X, dy = f.Y - mp.Y, d2 = dx * dx + dy * dy;
+                if (d2 > R2) continue;
+                float fall = 1 - (float)Math.Sqrt(d2) / R;
+                f.VX = Math.Max(-700 * S, Math.Min(700 * S, f.VX + mvx * 0.05f * fall));
+                f.VY = Math.Max(-250 * S, f.VY + mvy * 0.03f * fall);
+            }
+        }
+
+        // nuovi fiocchi (all'avvio comincia a nevicare piano piano)
+        void SpawnFlakes(float dt)
+        {
             int target = TargetFlakes(), snowCount = 0;
-            foreach (var f in flakes) if (f.Kind == 0) snowCount++;
+            foreach (var f in flakes) if (f.Kind == FlakeKind.Snow) snowCount++;
             spawnAcc = Math.Min(8, spawnAcc + dt * target / 7f);
             while (spawnAcc >= 1 && snowCount < target) { spawnAcc -= 1; SpawnFlake(); snowCount++; }
+        }
 
+        void MoveFlakes(float dt)
+        {
             float landBoost = cfg.Intensity == 2 ? 1.25f : 1f;
-            int last;
             for (int i = flakes.Count - 1; i >= 0; i--)
             {
                 var f = flakes[i];
-                float oy = f.Y, rad;
-                if (f.Kind == 0)
-                {
-                    f.VY += (f.VT - f.VY) * Math.Min(1, dt * 2f);
-                    f.VX += (wind * (0.4f + f.Depth * 0.8f) - f.VX) * Math.Min(1, dt * 0.9f);
-                    f.Phase += f.SwayFreq * dt;
-                    f.X += (f.VX + (float)Math.Sin(f.Phase) * f.SwayAmp) * dt;
-                    f.Y += f.VY * dt;
-                    f.Rot += f.RotSpeed * dt;
-                    if (f.Rot >= 360) f.Rot -= 360; else if (f.Rot < 0) f.Rot += 360;
-                    rad = Art.BaseSizes[f.SizeIdx] * S * 0.25f;
-                }
-                else
-                {
-                    float term = (f.Kind == 2 ? 240 : 320) * S;
-                    f.VY = Math.Min(f.VY + 560 * S * dt, term);
-                    f.VX *= (float)Math.Pow(0.35, dt);
-                    f.X += (f.VX + wind * 0.3f) * dt;
-                    f.Y += f.VY * dt;
-                    rad = f.Kind == 2 ? 6 * S : 1.5f * S;
-                }
+                float oldY = f.Y, rad = f.Move(dt, wind, S);
 
-                bool remove = false;
-                if (f.VY > 0)
+                Surface hit = f.VY > 0 ? FindLanding(f, f.Y + rad, oldY + rad) : null;
+                if (hit != null) Land(f, hit, landBoost);
+                if (hit != null || f.Y > virt.Bottom + 40 * S)
                 {
-                    Surface hit = null; float hitY = float.MaxValue;
-                    float bot = f.Y + rad, obot = oy + rad;
-                    if (cfg.OnWindows) foreach (var s in surfList) CheckHit(s, f, bot, obot, ref hit, ref hitY);
-                    if (cfg.OnGround) foreach (var s in grounds) CheckHit(s, f, bot, obot, ref hit, ref hitY);
-                    if (hit != null) { Land(f, hit, landBoost); remove = true; }
-                }
-                if (!remove && f.Y > virt.Bottom + 40 * S) remove = true;
-                if (!remove)
-                {
-                    if (f.X < virt.Left - 80 * S) f.X = virt.Right + 60 * S;
-                    else if (f.X > virt.Right + 80 * S) f.X = virt.Left - 60 * S;
-                }
-                if (remove)
-                {
-                    last = flakes.Count - 1;
+                    // toglie scambiando con l'ultimo: l'ordine non conta e non si sposta tutta la lista
+                    int last = flakes.Count - 1;
                     flakes[i] = flakes[last];
                     flakes.RemoveAt(last);
                 }
+                else if (f.X < virt.Left - 80 * S) f.X = virt.Right + 60 * S;    // uscito di lato: rientra dall'altro
+                else if (f.X > virt.Right + 80 * S) f.X = virt.Left - 60 * S;
             }
+        }
 
-            foreach (var s in surfList) s.Relax(dt, 0.02f * S);
-            foreach (var g in grounds)
-            {
-                g.Relax(dt, 0.008f * S);
-                UpdateSnowman(g, dt);
-            }
+        Surface FindLanding(Flake f, float bottom, float oldBottom)
+        {
+            Surface hit = null; float hitY = float.MaxValue;
+            if (cfg.OnWindows) foreach (var s in surfList) CheckHit(s, f, bottom, oldBottom, ref hit, ref hitY);
+            if (cfg.OnGround) foreach (var s in grounds) CheckHit(s, f, bottom, oldBottom, ref hit, ref hitY);
+            return hit;
+        }
 
-            UpdateSanta(dt);
+        void UpdateSparkles(float dt)
+        {
             for (int i = sparkles.Count - 1; i >= 0; i--)
             {
                 var p = sparkles[i];
@@ -222,14 +222,14 @@ namespace NeveNatale
 
         void Land(Flake f, Surface s, float boost)
         {
-            if (f.Kind == 2)
+            if (f.Kind == FlakeKind.Gift)
             {
-                s.Gifts.Add(new Gift { RelX = f.X - s.Left, Sprite = f.Sprite });
+                s.Gifts.Add(new Gift { RelX = f.X - s.Left, Sprite = f.GiftIdx });
                 int max = s.Ground ? 7 : 4;
                 while (s.Gifts.Count > max) s.Gifts.RemoveAt(0);
                 return;
             }
-            float amt = f.Kind == 0 ? (1.0f + Art.BaseSizes[f.SizeIdx] * 0.35f) * boost : (0.6f + f.SizeIdx * 0.45f);
+            float amt = f.Kind == FlakeKind.Snow ? (1.0f + Art.BaseSizes[f.SizeIdx] * 0.35f) * boost : (0.6f + f.SizeIdx * 0.45f);
             s.Deposit(f.X, amt * S);
         }
     }

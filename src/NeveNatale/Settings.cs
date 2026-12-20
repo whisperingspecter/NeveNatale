@@ -16,6 +16,8 @@ namespace NeveNatale
 
         static bool B(string v) { v = v.ToLowerInvariant(); return v == "1" || v == "si" || v == "sì" || v == "true"; }
         static string B(bool v) { return v ? "si" : "no"; }
+        // un numero illeggibile lascia il valore che c'era
+        static void N(string v, ref int valore) { int n; if (int.TryParse(v, out n)) valore = n; }
 
         public static Settings Load()
         {
@@ -49,8 +51,8 @@ namespace NeveNatale
                 string k = line.Substring(0, i).Trim().ToLowerInvariant(), v = line.Substring(i + 1).Trim();
                 switch (k)
                 {
-                    case "intensita": int.TryParse(v, out Intensity); break;
-                    case "vento": int.TryParse(v, out Wind); break;
+                    case "intensita": N(v, ref Intensity); break;
+                    case "vento": N(v, ref Wind); break;
                     case "neve_finestre": OnWindows = B(v); break;
                     case "neve_terra": OnGround = B(v); break;
                     case "luci": Lights = B(v); break;
@@ -59,8 +61,8 @@ namespace NeveNatale
                     case "vento_mouse": MouseWind = B(v); break;
                     case "striscione": if (v.Length > 0) Banner = v; break;
                     case "radio": Player = B(v); break;
-                    case "radio_x": int.TryParse(v, out PlayerX); break;
-                    case "radio_y": int.TryParse(v, out PlayerY); break;
+                    case "radio_x": N(v, ref PlayerX); break;
+                    case "radio_y": N(v, ref PlayerY); break;
                     case "playlist": if (v.StartsWith("http") || v.StartsWith("spotify:")) Playlist = v; break;
                 }
             }

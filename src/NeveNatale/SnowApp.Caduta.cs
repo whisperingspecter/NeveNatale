@@ -20,7 +20,7 @@ namespace NeveNatale
                     {
                         acc -= per;
                         var f = new Flake();
-                        f.Kind = 1;
+                        f.Kind = FlakeKind.Clump;
                         f.SizeIdx = Math.Min(3, (int)(h / (4 * S)) + rnd.Next(2));
                         f.X = s.Left + i * Surface.CELL + Rand(0, Surface.CELL);
                         f.Y = s.BaseAt(f.X) - Rand(0, h);
@@ -37,7 +37,7 @@ namespace NeveNatale
                 var gi = s.Gifts[k];
                 float gx = s.Left + gi.RelX;
                 if (gx < x0 || gx >= x1) continue;
-                var f = new Flake { Kind = 2, Sprite = gi.Sprite, X = gx, Y = s.SurfaceY(gx) - 8 * S,
+                var f = new Flake { Kind = FlakeKind.Gift, GiftIdx = gi.Sprite, X = gx, Y = s.SurfaceY(gx) - 8 * S,
                                     VX = pushVX * 0.5f + Rand(-40, 40) * S, VY = -Rand(60, 140) * S, Ignore = s };
                 flakes.Add(f);
                 s.Gifts.RemoveAt(k);
